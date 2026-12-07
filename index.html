@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Neon Poyga — O‘zbekiston</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b132b'/%3E%3Cpath d='M36 10L16 36h14l-2 18 20-26H34l2-18z' fill='%2300e5ff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="stage" id="stage">
+  <canvas id="game"></canvas>
+
+  <div class="hud">
+    <div class="chip"><small id="lblScore">Ball</small><b id="score">0</b></div>
+    <div class="chip cyan"><small>Tezlik</small><b id="speed">0 km/s</b></div>
+    <div class="chip gold"><small>Tanga</small><b id="coins">0</b></div>
+  </div>
+  <button class="cam-btn" id="camBtn" aria-label="Kamerani almashtirish">Kamera: Orqa</button>
+  <div class="ctl">
+    <button class="ctl-btn" id="pauseBtn" aria-label="Pauza"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+    <button class="ctl-btn" id="exitBtn" aria-label="Chiqish"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <button class="brake-btn" id="brakeBtn" aria-label="Tormoz">Tormoz</button>
+  <button class="gas-btn" id="gasBtn" aria-label="Gaz">Gaz</button>
+  <div class="steer-wrap"><button class="steer-btn" id="steerL" aria-label="Chapga">‹</button><button class="steer-btn" id="steerR" aria-label="O‘ngga">›</button></div>
+  <div class="go-wrap"><p class="sub">Ekranning chap yoki o‘ng tomonini bosib boshqaring</p><button class="btn big" id="goBtn">Boshlash</button></div>
+  <div class="prog" id="prog"><i id="progBar"></i></div>
+  <div class="countdown" id="countdown"></div>
+
+  <!-- Yuklanish ekrani -->
+  <section class="screen" id="splash" aria-live="polite">
+    <div class="loader"><i id="loadBar"></i></div>
+    <p id="loadText">Yuklanmoqda… 0%</p>
+  </section>
+
+  <!-- Pauza -->
+  <section class="screen hidden" id="pause">
+    <h2 style="color:var(--cyan)">Pauza</h2>
+    <div class="stack">
+      <button class="btn big" id="resumeBtn">Davom etish</button>
+      <button class="btn ghost" id="restartBtn">Qayta boshlash</button>
+      <button class="btn ghost" id="quitBtn">Menyuga chiqish</button>
+    </div>
+  </section>
+
+  <!-- Bosh menyu -->
+  <section class="screen" id="menu">
+    <div class="top">
+      <button class="tile mini" data-go="garage" data-tab="shop">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Do‘kon</span>
+      </button>
+      <div class="chips"><div class="chip gold"><small>Hamyon</small><b class="wallet">0</b></div><div class="chip"><small>Rekord</small><b class="bestv">0</b></div></div>
+      <button class="tile mini" data-go="settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5V5.5M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2 2M16.7 16.7l2 2M5.3 18.7l2-2M16.7 7.3l2-2"/></svg><span>Sozlamalar</span>
+      </button>
+    </div>
+    <div class="brand">
+      <h1>NEON <br>POYGA</h1>
+      <p class="sub">O‘zbekiston yo‘llarida poyga qiling.</p>
+    </div>
+    <div class="menu-bottom">
+      <div class="col">
+        <button class="tile car" data-go="garage" data-tab="garage" aria-label="Garaj"><img id="menuCar" alt=""><span>Garaj</span></button>
+      </div>
+      <button class="round" id="dayBtn" aria-label="Kunduzgi rejim">☀</button>
+      <div class="col right">
+        <button class="btn gold-btn" id="raceBtn">Poyga</button>
+        <button class="btn big" id="startBtn">O‘yin</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Garaj va do‘kon -->
+  <section class="screen hidden" id="garage">
+    <div class="top"><button class="btn ghost" data-go="menu">‹ Orqaga</button><h3 id="gTitle"></h3><div class="chip gold"><small>Hamyon</small><b class="wallet">0</b></div></div>
+    <div class="gview"><button class="round" id="prev" aria-label="Oldingi">‹</button><button class="round" id="next" aria-label="Keyingi">›</button></div>
+    <h3 id="carName"></h3>
+    <p class="sub" id="carState"></p>
+    <div class="stats"><span>Tezlik</span><div class="meter"><i id="mSpeed"></i></div><span>Boshqaruv</span><div class="meter"><i id="mHand"></i></div></div>
+    <div class="dots" id="dots"></div>
+    <button class="btn" id="carAction"></button>
+  </section>
+
+  <!-- Sozlamalar -->
+  <section class="screen hidden" id="settings">
+    <div class="top"><button class="btn ghost" data-go="menu">‹ Orqaga</button></div>
+    <h3>Sozlamalar</h3>
+    <div class="row"><span>Ovoz</span><button class="sw" data-set="sound" aria-label="Ovoz"></button></div>
+    <div class="row"><span>Titrash</span><button class="sw" data-set="vib" aria-label="Titrash"></button></div>
+    <div class="row"><span>Neon yorug‘lik</span><button class="sw" data-set="glow" aria-label="Neon yorug‘lik"></button></div>
+    <div class="row"><span>Kunduzgi rejim</span><button class="sw" data-set="day" aria-label="Kunduzgi rejim"></button></div>
+    <div class="row"><span>Chap ↔ o‘ng almashtirish</span><button class="sw" data-set="swap" aria-label="Chap va o‘ng boshqaruvni almashtirish"></button></div>
+    <div class="row"><span>Pedallar chap tomonda</span><button class="sw" data-set="pedalsLeft" aria-label="Pedallar chap tomonda"></button></div>
+    <div class="row"><span>Qiyinlik</span>
+      <div class="seg"><button data-diff="easy">Oson</button><button data-diff="mid">O‘rta</button><button data-diff="hard">Qiyin</button></div></div>
+  </section>
+
+  <!-- O‘yin tugadi -->
+  <section class="screen hidden" id="over">
+    <h2 id="overTitle">Halokat!</h2>
+    <div class="result">
+      <div class="chip"><small id="lblF1">Ball</small><b id="fScore">0</b></div>
+      <div class="chip gold"><small>Tanga</small><b id="fCoins">+0</b></div>
+      <div class="chip"><small id="lblF3">Rekord</small><b id="fBest">0</b></div>
+    </div>
+    <div class="stack">
+      <button class="btn big" id="retryBtn">Qayta o‘ynash</button>
+      <div class="row2"><button class="btn ghost" data-go="garage" data-tab="shop">Do‘kon</button><button class="btn ghost" data-go="menu">Menyu</button></div>
+    </div>
+  </section>
+  <div class="tapfx" id="tapL">‹</div><div class="tapfx" id="tapR">›</div>
+  <div id="toast"></div>
+  <div class="turn-wrap" id="turnWrap"><button class="btn" id="turnL">‹ Chapga</button><button class="btn" id="turnR">O‘ngga ›</button></div>
+  <div id="fade"></div>
+  <div id="err"></div>
+</main>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

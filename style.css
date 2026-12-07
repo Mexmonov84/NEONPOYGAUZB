@@ -1,0 +1,465 @@
+/* =====================================================
+   NEON POYGA — CSS (shaffof glass uslubi, joylashuv, moslashuvchan ko‘rinish)
+   ===================================================== */
+
+/* ---------- Ranglar ---------- */
+  :root {
+    color-scheme: dark;
+    --bg:#0a0c14; --glass:rgba(20,25,44,.68); --line:rgba(255,255,255,.09);
+    --text:#eef2ff; --muted:#8f9ab8; --cyan:#22e3ff; --pink:#ff3d81; --gold:#ffc933;
+    --font:"Chakra Petch",system-ui,sans-serif;
+    box-sizing:border-box;
+    padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  *,*::before,*::after{box-sizing:inherit;margin:0}
+  html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--font);overflow:hidden}
+  body{display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none}
+  .stage{position:relative;width:100%;height:100%;background:#0d1020;overflow:hidden}
+  #game{display:block;width:100%;height:100%}
+
+  /* ---------- HUD ---------- */
+  .hud{position:absolute;inset:12px 12px auto;display:flex;justify-content:space-between;gap:8px;pointer-events:none;opacity:0;transition:opacity .3s}
+  .playing .hud{opacity:1}
+  .chip{padding:6px 12px;border-radius:14px;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);font-weight:700;font-size:clamp(13px,3.6vw,18px);display:flex;flex-direction:column;line-height:1.15;min-width:70px}
+  .chip small{color:var(--muted);font-weight:500;font-size:.7em}
+  .gold b{color:var(--gold)} .cyan b{color:var(--cyan)}
+
+  /* ---------- Ekranlar ---------- */
+  .screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:70px 22px 24px;text-align:center;
+    background:radial-gradient(circle at 50% 25%,rgba(34,227,255,.17),rgba(10,12,20,.93) 70%);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:opacity .3s,visibility .3s}
+  .screen.hidden{opacity:0;visibility:hidden}
+  .top{position:absolute;inset:14px 14px auto;display:flex;justify-content:space-between;align-items:center}
+  h1{font-size:clamp(40px,12vw,68px);line-height:.92;font-style:italic;letter-spacing:.02em;background:linear-gradient(100deg,var(--cyan),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(34,227,255,.35))}
+  h2{font-size:clamp(28px,8vw,42px);color:var(--pink)}
+  h3{font-size:clamp(20px,5.6vw,26px)}
+  .sub{color:var(--muted);line-height:1.45;max-width:28ch;font-size:14px}
+  .stack{display:flex;flex-direction:column;gap:10px;width:min(100%,260px)}
+  .row2{display:flex;gap:10px;justify-content:center;width:100%}
+
+  /* ---------- Tugmalar ---------- */
+  button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+  button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  .btn{font-weight:700;font-size:17px;padding:13px 26px;border-radius:999px;color:#06111a;background:linear-gradient(135deg,var(--cyan),#7cf3ff);box-shadow:0 8px 26px rgba(34,227,255,.38);transition:transform .15s,box-shadow .15s}
+  .btn:hover{transform:translateY(-2px)} .btn:active{transform:scale(.97)}
+  .btn.gold-btn{background:linear-gradient(135deg,var(--gold),#ffe27a);box-shadow:0 8px 26px rgba(255,201,51,.35)}
+  .btn.ghost{color:var(--text);background:var(--glass);border:1px solid var(--line);box-shadow:none;font-size:15px;padding:11px 18px}
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  .big{font-size:21px;padding:16px 30px}
+
+  /* ---------- Garaj ---------- */
+  .tabs,.seg{display:flex;padding:4px;border-radius:999px;background:var(--glass);border:1px solid var(--line)}
+  .tabs button,.seg button{padding:9px 22px;border-radius:999px;font-weight:700;color:var(--muted);font-size:15px}
+  .tabs .on,.seg .on{background:var(--cyan);color:#06111a}
+  .carousel{display:flex;align-items:center;gap:4px}
+  #pcvs{width:min(54vw,240px);aspect-ratio:240/200}
+  .round{width:44px;height:44px;border-radius:50%;background:var(--glass);border:1px solid var(--line);font-size:24px;line-height:1}
+  .stats{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;width:min(100%,260px);align-items:center;text-align:left;font-size:14px;color:var(--muted)}
+  .meter{height:8px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}
+  .meter i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--cyan),var(--pink));transition:width .3s}
+  .dots{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;min-height:22px}
+  .dot{width:22px;height:22px;border-radius:50%;border:2px solid transparent;box-shadow:0 0 0 1px var(--line)}
+  .dot.on{border-color:#fff}
+
+  /* ---------- Sozlamalar ---------- */
+  .row{display:flex;justify-content:space-between;align-items:center;gap:16px;width:min(100%,290px);padding:12px 16px;border-radius:16px;background:var(--glass);border:1px solid var(--line);font-weight:500}
+  .sw{width:50px;height:28px;border-radius:99px;background:rgba(255,255,255,.14);position:relative;transition:background .2s}
+  .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+  .sw.on{background:var(--cyan)} .sw.on::after{transform:translateX(22px)}
+  .seg button{padding:8px 14px;font-size:14px}
+
+  .result{display:flex;gap:10px}
+
+  /* ---------- Yuklanish ekrani ---------- */
+  #splash{z-index:5;justify-content:flex-end;padding:24px 24px 14%;gap:14px;background:linear-gradient(180deg,rgba(9,11,20,0) 45%,rgba(9,11,20,.88));backdrop-filter:none;-webkit-backdrop-filter:none}
+  .loader{width:min(70%,240px);height:6px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}
+  .loader i{display:block;width:0;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--cyan),var(--pink));box-shadow:0 0 12px var(--cyan)}
+  #loadText{color:var(--muted);font-weight:500;font-size:15px}
+
+  /* ---------- Asosiy menyu ---------- */
+  #menu{justify-content:space-between;padding:112px 16px 22px;background:linear-gradient(180deg,rgba(10,12,20,.6),rgba(10,12,20,.1) 45%,rgba(10,12,20,.72));backdrop-filter:none;-webkit-backdrop-filter:none}
+  .brand{display:flex;flex-direction:column;align-items:center;gap:12px}
+  #garage{justify-content:flex-end;padding:70px 22px 22px;background:linear-gradient(180deg,rgba(9,11,20,.55),rgba(9,11,20,0) 26%,rgba(9,11,20,0) 48%,rgba(9,11,20,.92) 74%);backdrop-filter:none;-webkit-backdrop-filter:none}
+  .gview{flex:1;width:100%;display:flex;justify-content:space-between;align-items:center;position:relative;min-height:0}
+  .gview .round{position:static}
+  #prev{left:0} #next{right:0}
+  .menu-bottom{width:100%;display:flex;justify-content:space-between;align-items:flex-end}
+  .chips{display:flex;gap:8px}
+  .tile.mini{width:84px;padding:9px 4px;font-size:12px;gap:4px}
+  .tile.mini svg{width:26px;height:26px}
+  .col{display:flex;flex-direction:column;gap:12px}
+  .col.right{align-items:flex-end}
+  .tile{width:98px;padding:12px 8px;border-radius:20px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:13px;transition:transform .15s}
+  .tile:hover{transform:translateY(-2px)} .tile:active{transform:scale(.96)}
+  .tile.car{width:108px}
+  .tile svg{width:34px;height:34px;stroke:var(--cyan);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .tile canvas{width:76px;height:84px}
+  @media (prefers-reduced-motion:reduce){.screen,.hud,.btn,.sw,.sw::after,.meter i{transition:none}}
+
+  /* ---------- 3D uslubdagi tugmalar ---------- */
+  .btn{box-shadow:0 5px 0 #0891a8,0 14px 26px rgba(34,227,255,.35)}
+  .btn:hover{transform:translateY(-1px)}
+  .btn:active{transform:translateY(4px);box-shadow:0 1px 0 #0891a8,0 6px 14px rgba(34,227,255,.3)}
+  .btn.gold-btn{box-shadow:0 5px 0 #b48a12,0 14px 26px rgba(255,201,51,.3)}
+  .btn.gold-btn:active{box-shadow:0 1px 0 #b48a12,0 6px 14px rgba(255,201,51,.25)}
+  .btn.ghost{box-shadow:0 4px 0 rgba(0,0,0,.5)}
+  .btn.ghost:active{box-shadow:0 1px 0 rgba(0,0,0,.5)}
+  .btn:disabled{transform:none}
+  .tile{box-shadow:0 5px 0 rgba(0,0,0,.45),0 12px 22px rgba(0,0,0,.3)}
+  .tile:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
+  .chip{box-shadow:0 3px 0 rgba(0,0,0,.4)}
+  .tile.car img{width:92px;height:66px;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
+  /* ---------- Kamera tugmasi ---------- */
+  .cam-btn{position:absolute;right:12px;top:76px;padding:8px 14px;border-radius:14px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-weight:700;font-size:13px;color:var(--text);opacity:0;pointer-events:none;transition:opacity .3s;box-shadow:0 3px 0 rgba(0,0,0,.4)}
+  .playing .cam-btn{opacity:1;pointer-events:auto}
+  /* ---------- Poyga rejimi ---------- */
+  .prog{position:absolute;left:12px;right:12px;top:66px;height:6px;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden;opacity:0;pointer-events:none;transition:opacity .3s}
+  .race.playing .prog{opacity:1}
+  .prog i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--cyan),var(--pink))}
+  .countdown{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(80px,26vw,120px);font-weight:700;font-style:italic;color:#fff;text-shadow:0 0 30px var(--cyan),0 6px 0 rgba(0,0,0,.4);pointer-events:none;opacity:0;transition:opacity .2s}
+  #dayBtn{font-size:22px;box-shadow:0 4px 0 rgba(0,0,0,.45)}
+  /* ---------- Pauza, chiqish, tormoz ---------- */
+  .ctl{position:absolute;left:12px;top:80px;display:flex;gap:8px;opacity:0;pointer-events:none;transition:opacity .3s}
+  .playing .ctl{opacity:1;pointer-events:auto}
+  .ctl-btn{width:42px;height:42px;border-radius:14px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:grid;place-items:center;box-shadow:0 3px 0 rgba(0,0,0,.4)}
+  .ctl-btn svg{width:20px;height:20px;fill:var(--text);stroke:var(--text);stroke-width:2.2;stroke-linecap:round}
+  .ctl-btn:active{transform:translateY(2px)}
+  .brake-btn,.gas-btn{position:absolute;bottom:22px;border-radius:16px 16px 12px 12px;border:2px solid rgba(255,255,255,.3);font-weight:700;font-size:13px;letter-spacing:.03em;opacity:0;pointer-events:none;transition:opacity .3s,transform .08s;touch-action:none;user-select:none;-webkit-user-select:none;display:flex;align-items:flex-start;justify-content:center;padding-top:12px;
+    background:repeating-linear-gradient(180deg,#2b2f3a 0 7px,#3f4452 7px 10px);box-shadow:inset 0 0 0 3px rgba(0,0,0,.35),0 6px 0 #12141b,0 12px 22px rgba(0,0,0,.45)}
+  .gas-btn{right:14px;bottom:18px;width:98px;height:158px;font-size:15px;border-color:rgba(109,255,149,.75);color:#7dffa5}
+  .brake-btn{right:122px;bottom:18px;width:86px;height:122px;font-size:15px;border-color:rgba(255,107,107,.8);color:#ff9090}
+  .playing .brake-btn,.playing .gas-btn{opacity:.92;pointer-events:auto}
+  .brake-btn:active,.gas-btn:active{transform:translateY(5px);box-shadow:inset 0 0 0 3px rgba(0,0,0,.35),0 1px 0 #12141b,0 5px 12px rgba(0,0,0,.4)}
+  .brake-btn:active{background:repeating-linear-gradient(180deg,#5a2a2e 0 7px,#7a3a40 7px 10px)}
+  .gas-btn:active{background:repeating-linear-gradient(180deg,#22502f 0 7px,#2f6e41 7px 10px)}
+  .go-wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;padding:0 24px 28px;opacity:0;pointer-events:none;transition:opacity .25s}
+  .go-wrap #goBtn{pointer-events:none;font-size:22px;padding:18px 46px}
+  .ready .go-wrap{opacity:1}
+  .ready .go-wrap #goBtn{pointer-events:auto}
+  .ready .brake-btn,.ready .gas-btn{opacity:0;pointer-events:none}
+  #err{position:absolute;left:8px;right:8px;bottom:8px;z-index:20;padding:8px 12px;border-radius:12px;background:rgba(160,20,40,.94);color:#fff;font:12px/1.35 system-ui,sans-serif;display:none}
+  #toast{position:absolute;left:50%;top:132px;transform:translateX(-50%);padding:8px 18px;border-radius:999px;background:rgba(200,30,50,.94);color:#fff;font-weight:700;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:6;white-space:nowrap}
+  #toast.info{background:rgba(20,150,190,.92)}
+  /* ---------- Telefon, planshet, kompyuter uchun moslashuv ---------- */
+  :root{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+  .stage > :not(#game){zoom:var(--ui,1)}                       /* interfeys ekran o‘lchamiga qarab kattalashadi */
+  @media (min-aspect-ratio:1/1){                                /* keng ekran: kompyuter, noutbuk, gorizontal telefon va planshet */
+    .hud{left:50%;right:auto;width:min(640px,calc(100% - 24px));transform:translateX(-50%)}
+    .prog{left:50%;right:auto;width:min(640px,calc(100% - 24px));transform:translateX(-50%)}
+    .stack{width:min(100%,300px)}
+  }
+  @media (min-aspect-ratio:23/20){                              /* garaj va do‘kon: ma’lumot chapda, 3D mashina o‘ngda */
+    #garage{align-items:flex-start;justify-content:center;text-align:left;padding:70px 24px 24px max(28px,6vw);background:linear-gradient(90deg,rgba(9,11,20,.92),rgba(9,11,20,.55) 38%,rgba(9,11,20,0) 58%)}
+    #garage .stats,#garage .sub{width:min(100%,320px)}
+    #garage .dots{justify-content:flex-start;width:min(100%,320px)}
+    #garage .gview{position:absolute;left:47%;right:4%;top:50%;height:0;width:auto;flex:none;transform:translateY(-50%);pointer-events:none}
+    #garage .gview .round{pointer-events:auto}
+  }
+  @media (min-aspect-ratio:23/20) and (max-aspect-ratio:3/2){  /* planshet gorizontal */
+    #garage .gview{left:55%}
+  }
+  @media (max-height:520px){                                    /* past ekran (gorizontal telefon) */
+    #menu .brand .sub{display:none}
+    #menu .brand h1{font-size:38px}
+    #menu .brand h1 br{display:none}
+    #menu{padding-top:96px}
+  }
+  .turn-wrap{position:absolute;left:18px;bottom:30px;display:flex;flex-direction:column;gap:10px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:3}
+  .turn-wrap.on{opacity:1}
+  .brake-btn,.gas-btn{-webkit-tap-highlight-color:transparent}
+  @media (min-aspect-ratio:1/1){                       /* gorizontal ekranda sozlamalar ikki ustunda */
+    #settings{flex-direction:row;flex-wrap:wrap;align-content:center;justify-content:center;gap:8px 12px;padding-top:64px}
+    #settings h3{width:100%}
+    #settings .row{width:min(46%,360px);padding:8px 14px}
+  }
+  .lefty .gas-btn{right:auto;left:14px} .lefty .brake-btn{right:auto;left:122px} .lefty .turn-wrap{left:auto;right:14px}
+  /* bosilgan tomonni ko‘rsatuvchi o‘qlar */
+  .tapfx{position:absolute;top:50%;transform:translateY(-50%);font-size:72px;font-weight:700;line-height:1;color:rgba(255,255,255,0);pointer-events:none;z-index:2}
+  #tapL{left:10px} #tapR{right:10px}
+  .playing .tapfx{color:rgba(255,255,255,.1)}
+  .tapfx.hit{animation:tapflash .4s ease-out}
+  @keyframes tapflash{0%{color:rgba(34,227,255,.9);transform:translateY(-50%) scale(1.25)}100%{color:rgba(255,255,255,.1);transform:translateY(-50%) scale(1)}}
+  .turn-wrap .btn{pointer-events:none;font-size:16px;padding:12px 20px;white-space:nowrap}
+  .turn-wrap.on .btn{pointer-events:auto}
+  #fade{position:absolute;inset:0;background:#05070c;opacity:0;pointer-events:none;transition:opacity .22s;z-index:7}
+  /* ---------- Boshqaruv: chap pastda ‹ › tugmalari, o‘ng pastda pedallar (bir-biriga tegmaydi) ---------- */
+  :root{--sw:clamp(60px,17vw,86px);--gw:clamp(72px,20vw,98px)}
+  .steer-wrap{position:absolute;left:14px;bottom:22px;display:flex;gap:16px;z-index:3;opacity:0;pointer-events:none;transition:opacity .3s}
+  .playing .steer-wrap{opacity:.92;pointer-events:auto}
+  .ready .steer-wrap{opacity:0;pointer-events:none}
+  .steer-btn{width:var(--sw);height:var(--sw);border-radius:22px;border:2px solid rgba(34,227,255,.55);background:linear-gradient(160deg,rgba(34,227,255,.28),rgba(20,25,44,.82));color:#e9fbff;font-size:calc(var(--sw) * .5);font-weight:700;line-height:1;box-shadow:0 6px 0 rgba(0,0,0,.5),0 12px 22px rgba(0,0,0,.35);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;display:grid;place-items:center;padding:0 0 4px}
+  .steer-btn:active{transform:translateY(5px);box-shadow:0 1px 0 rgba(0,0,0,.5),0 5px 12px rgba(0,0,0,.3);background:linear-gradient(160deg,rgba(34,227,255,.55),rgba(20,25,44,.9))}
+  .gas-btn{right:14px;bottom:22px;width:var(--gw);height:clamp(118px,34vw,158px)}
+  .brake-btn{right:calc(14px + var(--gw) + 24px);bottom:22px;width:clamp(64px,17vw,86px);height:clamp(92px,26vw,122px)}
+  .turn-wrap{bottom:calc(22px + var(--sw) + 26px)}
+  .lefty .steer-wrap{left:auto;right:14px}
+  .lefty .gas-btn{right:auto;left:14px}
+  .lefty .brake-btn{right:auto;left:calc(14px + var(--gw) + 24px)}
+
+  /* ================= Shaffof (glass) tizimi: barcha tugma va panellar ================= */
+  :root{
+    --g-fill:linear-gradient(155deg,rgba(255,255,255,.26) 0%,rgba(255,255,255,.07) 46%,rgba(255,255,255,.15) 100%);
+    --g-edge:rgba(255,255,255,.34);
+    --g-blur:blur(14px) saturate(170%);
+    --g-shadow:0 10px 26px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.12);
+    --g-cyan:linear-gradient(155deg,rgba(34,227,255,.52),rgba(34,227,255,.14) 55%,rgba(130,245,255,.28));
+    --g-gold:linear-gradient(155deg,rgba(255,201,51,.54),rgba(255,201,51,.14) 55%,rgba(255,228,130,.28));
+    --g-red:linear-gradient(155deg,rgba(255,90,100,.55),rgba(255,61,81,.14) 55%,rgba(255,140,150,.28));
+    --g-green:linear-gradient(155deg,rgba(80,255,140,.5),rgba(61,255,120,.13) 55%,rgba(150,255,190,.26));
+  }
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    :root{--g-fill:linear-gradient(155deg,rgba(70,78,104,.96),rgba(34,40,62,.96));--g-cyan:linear-gradient(155deg,#1a8fa6,#116b7d);--g-gold:linear-gradient(155deg,#a8841f,#7a5f12);--g-red:linear-gradient(155deg,#a23a44,#6e2229);--g-green:linear-gradient(155deg,#2a8a4c,#17622f)}
+  }
+  @media (prefers-reduced-transparency:reduce){
+    :root{--g-fill:linear-gradient(155deg,rgba(70,78,104,.96),rgba(34,40,62,.96));--g-cyan:linear-gradient(155deg,#1a8fa6,#116b7d);--g-gold:linear-gradient(155deg,#a8841f,#7a5f12);--g-red:linear-gradient(155deg,#a23a44,#6e2229);--g-green:linear-gradient(155deg,#2a8a4c,#17622f);--g-blur:none}
+  }
+  .btn,.tile,.chip,.ctl-btn,.cam-btn,.round,.steer-btn,.brake-btn,.gas-btn,.row,.tabs,.seg,.stats,#toast{
+    background:var(--g-fill);border:1px solid var(--g-edge);color:var(--text);
+    -webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);box-shadow:var(--g-shadow);text-shadow:0 1px 2px rgba(0,0,0,.45)}
+  .btn:not(.ghost):not(.gold-btn){background:var(--g-cyan);border-color:rgba(170,248,255,.7);color:#f4feff;box-shadow:var(--g-shadow),0 0 28px rgba(34,227,255,.3)}
+  .btn.gold-btn{background:var(--g-gold);border-color:rgba(255,232,160,.75);color:#fffbe6;box-shadow:var(--g-shadow),0 0 28px rgba(255,201,51,.26)}
+  .btn.ghost{background:var(--g-fill);border-color:var(--g-edge);color:var(--text)}
+  .btn:hover,.tile:hover,.round:hover{filter:brightness(1.12);transform:none}
+  .btn:active,.tile:active,.ctl-btn:active,.round:active,.cam-btn:active{transform:scale(.96);filter:brightness(1.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 3px 10px rgba(0,0,0,.25)}
+  .btn:disabled{opacity:.5;filter:saturate(.5);transform:none;box-shadow:var(--g-shadow)}
+  .tile svg{filter:drop-shadow(0 0 6px rgba(34,227,255,.55))}
+  #dayBtn{box-shadow:var(--g-shadow)}
+  .tabs,.seg{padding:4px}
+  .tabs button,.seg button{text-shadow:none}
+  .tabs .on,.seg .on{background:var(--g-cyan);color:#f4feff;box-shadow:inset 0 1px 0 rgba(255,255,255,.5);text-shadow:0 1px 2px rgba(0,0,0,.4)}
+  .sw{background:rgba(255,255,255,.16);border:1px solid var(--g-edge);box-shadow:inset 0 1px 3px rgba(0,0,0,.3);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
+  .sw.on{background:var(--g-cyan)}
+  .sw::after{box-shadow:0 2px 6px rgba(0,0,0,.4),inset 0 1px 0 #fff}
+  .dot{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 6px rgba(0,0,0,.35)}
+  .meter{background:rgba(255,255,255,.12);box-shadow:inset 0 1px 2px rgba(0,0,0,.3)}
+  .stats{padding:12px 16px;border-radius:18px}
+  .steer-btn{background:var(--g-cyan);border-color:rgba(170,248,255,.7);color:#f4feff}
+  .brake-btn{background:repeating-linear-gradient(180deg,rgba(255,255,255,.14) 0 2px,transparent 2px 11px),var(--g-red);border-color:rgba(255,170,175,.75);color:#fff0f0}
+  .gas-btn{background:repeating-linear-gradient(180deg,rgba(255,255,255,.14) 0 2px,transparent 2px 11px),var(--g-green);border-color:rgba(160,255,195,.75);color:#effff4}
+  .steer-btn:active,.brake-btn:active,.gas-btn:active{filter:brightness(1.35);transform:translateY(4px) scale(.98)}
+  .brake-btn:active{background:repeating-linear-gradient(180deg,rgba(255,255,255,.2) 0 2px,transparent 2px 11px),var(--g-red)}
+  .gas-btn:active{background:repeating-linear-gradient(180deg,rgba(255,255,255,.2) 0 2px,transparent 2px 11px),var(--g-green)}
+  #toast{background:linear-gradient(155deg,rgba(255,80,100,.72),rgba(200,30,50,.38));border-color:rgba(255,175,180,.65);color:#fff}
+  #toast.info{background:var(--g-cyan);border-color:rgba(170,248,255,.7)}
+
+  /* oynalar ham shaffof: orqada 3D dunyo ko‘rinib turadi */
+  .screen{background:radial-gradient(circle at 50% 25%,rgba(34,227,255,.10),rgba(8,10,18,.30) 78%);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+  #pause,#over,#settings{background:radial-gradient(circle at 50% 30%,rgba(34,227,255,.14),rgba(8,10,18,.5) 80%);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  #menu{background:linear-gradient(180deg,rgba(10,12,20,.34),rgba(10,12,20,0) 42%,rgba(10,12,20,.42));-webkit-backdrop-filter:none;backdrop-filter:none}
+  #garage{background:linear-gradient(180deg,rgba(9,11,20,.35),rgba(9,11,20,0) 28%,rgba(9,11,20,0) 50%,rgba(9,11,20,.55) 80%);-webkit-backdrop-filter:none;backdrop-filter:none}
+  #splash{background:linear-gradient(180deg,rgba(9,11,20,0) 45%,rgba(9,11,20,.55));-webkit-backdrop-filter:none;backdrop-filter:none}
+  h2,h3,.sub{text-shadow:0 2px 12px rgba(0,0,0,.5)}
+  h1{text-shadow:none}
+
+  /* =====================================================
+     SHAFFOF (GLASS) USLUB: tugmalar, panellar va butun tizim
+     ===================================================== */
+  :root{
+    --g-bg:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.05));
+    --g-dark:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.05)),rgba(8,12,26,.42);
+    --g-border:rgba(255,255,255,.28);
+    --g-shadow:0 8px 26px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(255,255,255,.07);
+    --g-blur:blur(14px) saturate(165%);
+  }
+  /* asosiy tugmalar */
+  .btn,.btn.ghost,.btn.gold-btn{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.4);border:1px solid var(--g-border);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);box-shadow:var(--g-shadow);transition:transform .12s,filter .12s,box-shadow .12s}
+  .btn{background:linear-gradient(160deg,rgba(34,227,255,.46),rgba(34,227,255,.12));border-color:rgba(140,242,255,.6)}
+  .btn.gold-btn{background:linear-gradient(160deg,rgba(255,201,51,.5),rgba(255,201,51,.12));border-color:rgba(255,226,140,.65)}
+  .btn.ghost{background:var(--g-bg)}
+  .btn:hover{transform:translateY(-1px);filter:brightness(1.14)}
+  .btn:active,.btn.gold-btn:active,.btn.ghost:active{transform:scale(.97);filter:brightness(1.25);box-shadow:inset 0 2px 10px rgba(0,0,0,.25),0 2px 10px rgba(0,0,0,.2)}
+  .btn:disabled{opacity:.5;filter:none;transform:none}
+  /* panellar, kartochkalar, o‘tkazgichlar */
+  .chip,.tile,.ctl-btn,.cam-btn,.round,.row,.tabs,.seg,.stats{border:1px solid var(--g-border);background:var(--g-bg);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);box-shadow:var(--g-shadow)}
+  .chip b,.chip small,.tile span,.sub,h3{text-shadow:0 1px 8px rgba(0,0,0,.55)}
+  .chip small,.sub{color:rgba(236,242,255,.86)}
+  .stats{padding:12px 14px;border-radius:18px}
+  .tabs button,.seg button{color:rgba(240,245,255,.82);text-shadow:0 1px 6px rgba(0,0,0,.45)}
+  .tabs button.on,.seg button.on{background:linear-gradient(160deg,rgba(34,227,255,.6),rgba(34,227,255,.25));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+  .sw{background:rgba(255,255,255,.18);border:1px solid var(--g-border)}
+  .sw.on{background:rgba(34,227,255,.55)}
+  .sw::after{box-shadow:0 2px 6px rgba(0,0,0,.35)}
+  .dot{border:2px solid rgba(255,255,255,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 2px 8px rgba(0,0,0,.3)}
+  .dot.on{border-color:#fff}
+  .meter{background:rgba(255,255,255,.14);box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
+  /* o‘yin paytidagi boshqaruv: ancha shaffof, lekin tezlikni pasaytirmaslik uchun xiralashtirishsiz */
+  .hud .chip,.ctl-btn,.cam-btn,.steer-btn,.brake-btn,.gas-btn,.turn-wrap .btn{-webkit-backdrop-filter:none;backdrop-filter:none}
+  .hud .chip,.ctl-btn,.cam-btn{background:var(--g-dark)}
+  .steer-btn{background:linear-gradient(160deg,rgba(34,227,255,.34),rgba(34,227,255,.08)),rgba(10,14,28,.2);border-color:rgba(150,242,255,.62);box-shadow:var(--g-shadow);color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+  .brake-btn,.gas-btn{box-shadow:var(--g-shadow);color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.5);
+    background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.04)),repeating-linear-gradient(180deg,rgba(255,255,255,.09) 0 3px,rgba(255,255,255,0) 3px 11px)}
+  .brake-btn{background-color:rgba(255,70,70,.3);border-color:rgba(255,140,140,.72)}
+  .gas-btn{background-color:rgba(70,255,130,.28);border-color:rgba(140,255,175,.72)}
+  .steer-btn:active,.brake-btn:active,.gas-btn:active{filter:brightness(1.4);box-shadow:inset 0 2px 10px rgba(0,0,0,.25),0 2px 8px rgba(0,0,0,.2)}
+  .brake-btn:active{background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.04)),repeating-linear-gradient(180deg,rgba(255,255,255,.09) 0 3px,rgba(255,255,255,0) 3px 11px);background-color:rgba(255,70,70,.45)}
+  .gas-btn:active{background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.04)),repeating-linear-gradient(180deg,rgba(255,255,255,.09) 0 3px,rgba(255,255,255,0) 3px 11px);background-color:rgba(70,255,130,.42)}
+  /* xabar */
+  #toast{background:rgba(210,36,60,.78);border:1px solid rgba(255,165,175,.55);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);box-shadow:var(--g-shadow);text-shadow:0 1px 6px rgba(0,0,0,.4)}
+  #toast.info{background:rgba(14,140,190,.78);border-color:rgba(150,238,255,.6)}
+  /* butun ekranlar: orqadagi 3D sahna ko‘rinib turadi */
+  #settings,#pause,#over{background:radial-gradient(circle at 50% 18%,rgba(34,227,255,.14),rgba(8,10,18,.5) 78%);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%)}
+  #menu{background:linear-gradient(180deg,rgba(8,10,18,.34),rgba(8,10,18,.04) 42%,rgba(8,10,18,.38))}
+  /* shaffoflikni kamaytirish so‘ralgan yoki xiralashtirish qo‘llab-quvvatlanmasa: o‘qilishi uchun qoplamani quyuqlashtiramiz */
+  @media (prefers-reduced-transparency:reduce){
+    :root{--g-bg:linear-gradient(160deg,rgba(44,52,78,.96),rgba(26,32,54,.96));--g-dark:linear-gradient(160deg,rgba(44,52,78,.96),rgba(26,32,54,.96))}
+    .btn,.btn.ghost,.btn.gold-btn,.chip,.tile,.round,.row,.tabs,.seg,.stats,#toast{-webkit-backdrop-filter:none;backdrop-filter:none}
+  }
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    :root{--g-bg:linear-gradient(160deg,rgba(64,74,104,.78),rgba(30,36,60,.78))}
+  }
+
+  /* =====================================================
+     NEYTRAL SHAFFOF SHISHA: ko‘k, yashil, sariq va qizil tuslar olib tashlandi
+     ===================================================== */
+  :root{--cyan:#f2f6ff;--gold:#f2f6ff;--pink:#e3e9fb;--g-cyan:var(--g-fill);--g-gold:var(--g-fill);--g-red:var(--g-fill);--g-green:var(--g-fill)}
+  .btn,.btn:not(.ghost):not(.gold-btn),.btn.gold-btn,.btn.ghost{background:var(--g-fill);border-color:var(--g-edge);color:#fff;box-shadow:var(--g-shadow)}
+  .steer-btn{background:var(--g-fill);border-color:var(--g-edge);color:#fff}
+  .brake-btn,.gas-btn{background:repeating-linear-gradient(180deg,rgba(255,255,255,.14) 0 2px,transparent 2px 11px),var(--g-fill);border-color:var(--g-edge);color:#fff}
+  .brake-btn:active,.gas-btn:active{background:repeating-linear-gradient(180deg,rgba(255,255,255,.22) 0 2px,transparent 2px 11px),rgba(255,255,255,.3)}
+  .tabs .on,.seg .on,.tabs button.on,.seg button.on{background:linear-gradient(155deg,rgba(255,255,255,.6),rgba(255,255,255,.22));color:#fff}
+  .sw.on{background:rgba(255,255,255,.55)}
+  .tile svg{stroke:#fff;filter:drop-shadow(0 1px 4px rgba(0,0,0,.4))}
+  #toast,#toast.info{background:linear-gradient(155deg,rgba(255,255,255,.26),rgba(255,255,255,.1)),rgba(14,18,34,.62);border-color:var(--g-edge);color:#fff}
+  .meter i,.prog i{background:linear-gradient(90deg,rgba(255,255,255,.95),rgba(255,255,255,.5))}
+  .loader i{background:linear-gradient(90deg,rgba(255,255,255,.95),rgba(255,255,255,.55));box-shadow:0 0 10px rgba(255,255,255,.5)}
+  .chip b,.gold b,.cyan b{color:#fff}
+  h1{background:linear-gradient(180deg,#fff,rgba(255,255,255,.55));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 16px rgba(255,255,255,.3))}
+  h2{color:#fff}
+  .screen{background:radial-gradient(circle at 50% 22%,rgba(255,255,255,.07),rgba(8,10,18,.34) 78%)}
+  #pause,#over,#settings{background:radial-gradient(circle at 50% 24%,rgba(255,255,255,.08),rgba(8,10,18,.5) 80%)}
+  @keyframes tapflash{0%{color:rgba(255,255,255,.9);transform:translateY(-50%) scale(1.25)}100%{color:rgba(255,255,255,.1);transform:translateY(-50%) scale(1)}}
+
+  /* =====================================================
+     FAQAT SHAFFOF SHISHA: rangli (ko‘k, yashil, sariq, qizil) tuslar olib tashlandi
+     ===================================================== */
+  :root{
+    --cyan:#fff;--gold:#fff;--pink:#fff;
+    --glass-fill:linear-gradient(155deg,rgba(255,255,255,.26),rgba(255,255,255,.07) 55%,rgba(255,255,255,.16));
+    --glass-line:rgba(255,255,255,.4);
+    --glass-sh:0 8px 26px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.1);
+  }
+  .btn,.btn.ghost,.btn.gold-btn,.btn:not(.ghost):not(.gold-btn),.tile,.chip,.ctl-btn,.cam-btn,.round,.row,.tabs,.seg,.stats,.steer-btn,.brake-btn,.gas-btn,#toast,#toast.info{
+    background:var(--glass-fill) !important;border:1px solid var(--glass-line) !important;box-shadow:var(--glass-sh) !important;color:#fff !important}
+  /* o‘yin paytidagi tugmalar xiralashtirilmaydi, shuning uchun o‘qilishi uchun yengil quyuq qatlam */
+  .hud .chip,.ctl-btn,.cam-btn,.steer-btn,#toast,#toast.info{background:var(--glass-fill),rgba(8,12,26,.34) !important}
+  .brake-btn,.gas-btn{background:var(--glass-fill),repeating-linear-gradient(180deg,rgba(255,255,255,.11) 0 3px,rgba(255,255,255,0) 3px 11px),rgba(8,12,26,.3) !important}
+  .btn:active,.tile:active,.ctl-btn:active,.cam-btn:active,.steer-btn:active,.brake-btn:active,.gas-btn:active{filter:brightness(1.4) !important}
+  .tabs button.on,.seg button.on,.tabs .on,.seg .on{background:linear-gradient(160deg,rgba(255,255,255,.7),rgba(255,255,255,.34)) !important;color:#0b1020 !important;text-shadow:none !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 2px 8px rgba(0,0,0,.2) !important}
+  .sw{background:rgba(255,255,255,.18) !important}
+  .sw.on{background:rgba(255,255,255,.6) !important}
+  .gold b,.cyan b,.chip b{color:#fff !important}
+  h1{background:linear-gradient(180deg,#fff 25%,rgba(255,255,255,.55)) !important;-webkit-background-clip:text !important;background-clip:text !important;color:transparent !important;filter:drop-shadow(0 4px 18px rgba(255,255,255,.3)) !important}
+  h2{color:#fff !important}
+  .tile svg{stroke:#fff !important;filter:none !important}
+  .meter i,.prog i{background:linear-gradient(90deg,rgba(255,255,255,.5),#fff) !important;box-shadow:none !important}
+  .loader i{background:linear-gradient(90deg,rgba(255,255,255,.5),#fff) !important;box-shadow:0 0 12px rgba(255,255,255,.45) !important}
+  .countdown{text-shadow:0 0 30px rgba(255,255,255,.55),0 6px 0 rgba(0,0,0,.35) !important}
+  .screen{background:radial-gradient(circle at 50% 25%,rgba(255,255,255,.08),rgba(8,10,18,.3) 78%)}
+  #pause,#over,#settings{background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.1),rgba(8,10,18,.5) 80%)}
+  @keyframes tapflash{0%{color:rgba(255,255,255,.95);transform:translateY(-50%) scale(1.25)}100%{color:rgba(255,255,255,.1);transform:translateY(-50%) scale(1)}}
+  @media (prefers-reduced-transparency:reduce){
+    :root{--glass-fill:linear-gradient(155deg,rgba(60,68,92,.96),rgba(34,40,62,.96))}
+  }
+
+  /* =====================================================
+     BOSHQARUV JOYLASHUVI: chap chetda (‹ + tepasida Tormoz), o‘ng chetda (› + tepasida Gaz)
+     ===================================================== */
+  :root{--cw:clamp(68px,19vw,92px);--sg:40px}   /* --sg: ‹ va › tugmalari orasidagi masofa */
+  .steer-wrap{display:contents}
+  .steer-btn,.brake-btn,.gas-btn{position:absolute;width:var(--cw);opacity:0;pointer-events:none;transition:opacity .3s,transform .08s}
+  .playing .steer-btn,.playing .brake-btn,.playing .gas-btn{opacity:.92;pointer-events:auto}
+  .ready .steer-btn,.ready .brake-btn,.ready .gas-btn{opacity:0;pointer-events:none}
+  .steer-btn{height:calc(var(--cw) * .82);bottom:18px;font-size:calc(var(--cw) * .42);padding:0 0 4px}
+  #steerL{left:14px;right:auto}
+  #steerR{right:14px;left:auto}
+  .brake-btn,.gas-btn{bottom:calc(18px + var(--cw) * .82 + 14px);font-size:15px}
+  .brake-btn{left:14px;right:auto;height:calc(var(--cw) * 1.3)}
+  .gas-btn{right:14px;left:auto;height:calc(var(--cw) * 1.6)}
+  .turn-wrap{left:50%;right:auto;transform:translateX(-50%);bottom:18px;flex-direction:column;align-items:center}
+  .lefty .gas-btn{left:14px;right:auto}
+  .lefty .brake-btn{right:14px;left:auto}
+  .lefty .turn-wrap{left:50%;right:auto}
+
+  /* =====================================================
+     YANGI JOYLASHUV: o‘ng tomonda ‹ › tugmalari va ularning tepasida Gaz, chap tomonda Tormoz
+     ===================================================== */
+  #steerL{right:calc(14px + var(--cw) + var(--sg));left:auto}
+  #steerR{right:14px;left:auto}
+  .gas-btn{right:calc(20px / var(--ui, 1));left:auto;width:max(54px,calc(var(--cw) * .78));height:calc(var(--cw) * 1.45)}   /* ekran chetidan taxminan 20 piksel */
+  .brake-btn{left:14px;right:auto;bottom:18px;width:max(54px,calc(var(--cw) * .78));height:calc(var(--cw) * 1.15)}
+  .brake-btn,.gas-btn{font-size:12px;letter-spacing:0;padding-left:0;padding-right:0}
+  .turn-wrap{left:calc(26px + max(54px,calc(var(--cw) * .78)));right:auto;bottom:18px;transform:none}
+  .turn-wrap .btn{font-size:14px;padding:9px 10px;min-width:80px}
+  .lefty #steerL{left:14px;right:auto}
+  .lefty #steerR{left:calc(14px + var(--cw) + var(--sg));right:auto}
+  .lefty .gas-btn{left:calc(20px / var(--ui, 1));right:auto}
+  .lefty .brake-btn{right:14px;left:auto}
+  .lefty .turn-wrap{left:calc(26px + var(--sg) + var(--cw) * 2);right:auto}
+
+  /* =====================================================
+     ZICH PEDALLAR: ingichka, qisqaroq; Gaz o‘ng chetga yaqin
+     ===================================================== */
+  .brake-btn,.gas-btn{width:max(46px,calc(var(--cw) * .62));font-size:14px;padding:14px 0 0;writing-mode:vertical-rl;text-orientation:mixed;letter-spacing:.14em;align-items:flex-start;justify-content:center}
+  .gas-btn{right:calc(22px / var(--ui, 1));left:auto;height:calc(var(--cw) * 1.45)}   /* chetdan biroz uzoqroq */
+  .brake-btn{left:10px;right:auto;height:calc(var(--cw) * 1.1)}
+  .turn-wrap{left:calc(26px + max(46px,calc(var(--cw) * .62)))}
+  .lefty .gas-btn{left:calc(22px / var(--ui, 1));right:auto}
+  .lefty .brake-btn{right:10px;left:auto}
+  .lefty .turn-wrap{left:calc(26px + var(--sg) + var(--cw) * 2)}
+
+  /* =====================================================
+     ‹ CHAP TOMONDA (tepasida Tormoz), › O‘NG TOMONDA (tepasida Gaz) — bir-biriga xalaqit bermaydi
+     ===================================================== */
+  :root{--pw:max(46px,calc(var(--cw) * .62))}
+  #steerL{left:14px;right:auto}
+  #steerR{right:14px;left:auto}
+  .brake-btn{left:calc(14px + (var(--cw) - var(--pw)) / 2);right:auto;bottom:calc(18px + var(--cw) * .82 + 14px)}
+  .gas-btn{right:calc(22px / var(--ui, 1));left:auto;bottom:calc(18px + var(--cw) * .82 + 14px)}
+  .turn-wrap{left:50%;right:auto;transform:translateX(-50%);bottom:18px}
+  .lefty #steerL{left:14px;right:auto}
+  .lefty #steerR{right:14px;left:auto}
+  .lefty .gas-btn{left:calc(14px + (var(--cw) - var(--pw)) / 2);right:auto}
+  .lefty .brake-btn{right:calc(22px / var(--ui, 1));left:auto}
+  .lefty .turn-wrap{left:50%;right:auto}
+
+  /* =====================================================
+     SIMMETRIK USTUNLAR: chap chetda ‹ va uning tepasida Tormoz; o‘ng chetda › va uning tepasida Gaz
+     ===================================================== */
+  :root{--pw:max(46px,calc(var(--cw) * .62))}
+  #steerL{left:14px;right:auto}
+  #steerR{right:14px;left:auto}
+  .brake-btn,.gas-btn{bottom:calc(18px + var(--cw) * .82 + 18px)}
+  .brake-btn{left:calc(14px + (var(--cw) - var(--pw)) / 2);right:auto}
+  .gas-btn{right:calc(14px + (var(--cw) - var(--pw)) / 2);left:auto}
+  .turn-wrap{left:50%;right:auto;bottom:18px;transform:translateX(-50%)}
+  .lefty .gas-btn{left:calc(14px + (var(--cw) - var(--pw)) / 2);right:auto}
+  .lefty .brake-btn{right:calc(14px + (var(--cw) - var(--pw)) / 2);left:auto}
+  .lefty .turn-wrap{left:50%;right:auto}
+
+  /* ===== 4 ta tugma (‹ › Gaz Tormoz) biroz kattalashtirildi ===== */
+  :root{--cw:clamp(80px,min(22vw,26vh),110px);--pw:max(52px,calc(var(--cw) * .66))}
+  .brake-btn,.gas-btn{width:var(--pw);font-size:15px}
+  .brake-btn{height:calc(var(--cw) * 1.15)}
+  .gas-btn{height:calc(var(--cw) * 1.5)}
+  /* ---------- Tanga olinganini sezdirish ---------- */
+  .pick{position:absolute;transform:translate(-50%,-50%);font-weight:700;font-size:24px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.65),0 0 16px rgba(255,255,255,.8);pointer-events:none;z-index:5;animation:pickup .95s cubic-bezier(.2,.7,.3,1) forwards}
+  @keyframes pickup{0%{opacity:0;transform:translate(-50%,-20%) scale(.5)}18%{opacity:1;transform:translate(-50%,-80%) scale(1.3)}100%{opacity:0;transform:translate(-50%,-230%) scale(1)}}
+  .chip.bump{animation:chipbump .34s ease-out}
+  @keyframes chipbump{0%{transform:scale(1)}35%{transform:scale(1.25);filter:brightness(1.7)}100%{transform:scale(1);filter:none}}
+  /* =====================================================
+     MOSLASHUV: barmoq bilan bosish qulay bo‘lishi (kamida ~44 piksel) va juda keng ekranlar
+     ===================================================== */
+  .ctl-btn{width:max(42px,calc(44px / var(--ui,1)));height:max(42px,calc(44px / var(--ui,1)))}
+  .cam-btn{min-height:calc(42px / var(--ui,1));display:flex;align-items:center}
+  .round{min-width:calc(44px / var(--ui,1));min-height:calc(44px / var(--ui,1))}
+  .btn.ghost,.turn-wrap .btn,#carAction{min-height:calc(42px / var(--ui,1))}
+  #dayBtn{min-width:calc(42px / var(--ui,1));min-height:calc(42px / var(--ui,1))}
+  /* juda keng monitorlarda (21:9 va undan keng) o‘yin maydoni markazda qoladi, tugmalar bir-biridan uzoqlashib ketmaydi */
+  .stage{max-width:calc(100dvh * 2.1)}
+  /* ---------- Ekranlar boshqaruv tugmalaridan ustun turadi; pauzada o‘yin tugmalari yashiriladi ---------- */
+  .screen{z-index:4}
+  .stage[data-screen="pause"] .steer-btn,.stage[data-screen="pause"] .brake-btn,.stage[data-screen="pause"] .gas-btn,.stage[data-screen="pause"] .turn-wrap,.stage[data-screen="pause"] .ctl-btn,.stage[data-screen="pause"] .cam-btn{opacity:0 !important;pointer-events:none !important}
+  /* gorizontal ekranda garaj ma’lumotlari o‘q tugmalariga tegmasligi uchun torroq */
+  @media (min-aspect-ratio:1/1){#garage > :not(.top):not(.gview){max-width:38%}}
+  /* juda tor ekranlar (masalan, katlanuvchi telefon): sozlamalar qatori yozuvi sig‘adi */
+  .row{gap:10px}
+  .row > span{min-width:0;flex:1 1 auto;overflow-wrap:anywhere}
